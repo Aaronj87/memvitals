@@ -216,3 +216,13 @@ def test_cleanup_recommendation_apply():
     merge_rec = next(r for r in f["recommendations"] if r["action"] == "merge")
     wc.apply_recommendation(merge_rec["id"])
     assert len(wc.records) == 23
+
+
+def test_ui_uses_current_product_name():
+    # Regression: the page header still showed the old working name
+    # "MemoryLens AI" after the product was named MemVitals.
+    from pathlib import Path
+
+    html = (Path(__file__).resolve().parent.parent / "templates" / "index.html").read_text()
+    assert "Mem<span>Vitals</span>" in html
+    assert "Memory<span>Lens</span>" not in html

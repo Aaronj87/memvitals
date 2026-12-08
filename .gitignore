@@ -6,3 +6,4 @@ __pycache__/
 *.local.json
 memvitals-local-config.json
 .DS_Store
+*.db

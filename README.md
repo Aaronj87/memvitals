@@ -1,229 +1,158 @@
 # MemVitals
 
-**See what your agent remembers, and what it should forget.**
+See what your AI agent remembers, and what it should forget: a local-first inspector for agent memory stores that finds duplicates, possible contradictions, outdated entries, and prompt-injection pollution.
 
-MemVitals is a local-first tool for inspecting, debugging, and cleaning
-the persistent memory of an AI agent. Point it at a memory store you already
-have, in JSON, JSONL, Markdown, CSV, or SQLite, and it shows you what is in
-there: duplicates, possible contradictions, outdated entries, and suspicious
-or injected content, with a transparent health score and a cleanup plan.
+![Python](https://img.shields.io/badge/python-3.12-blue)
+![License: MIT](https://img.shields.io/badge/license-MIT-green)
+![Language](https://img.shields.io/badge/language-Python-yellow)
+[![CI](https://github.com/Aaronj87/memvitals/actions/workflows/ci.yml/badge.svg)](https://github.com/Aaronj87/memvitals/actions/workflows/ci.yml)
 
-It is not another memory store. The frameworks (Mem0, Letta, Zep, Cognee and
-others) are good at storing and retrieving memory. None of them grade an
-existing store and tell you what to clean up first. That is the job here.
-See [RESEARCH.md](RESEARCH.md) for the survey behind that claim.
+![MemVitals memory health dashboard for the coding agent demo dataset](docs/screenshots/02-findings.png)
 
-> **A note on the name.** This project was renamed to **MemVitals** on
-> 2026-12-08. Its original working name, "MemoryLens AI," turned out to be
-> already in use by other projects, including one in this same niche, and
-> a three round name screen of 50 candidates found MemVitals completely
-> clear. See [RESEARCH.md](RESEARCH.md) for the findings.
+## Overview
 
-## What you see when it runs
+AI agents with persistent memory accumulate junk: the same fact saved three ways, a preference that was true last year, two memories that flatly contradict each other, and occasionally content that looks like an instruction smuggled into memory by a web page or a document. Most memory stores have no tooling to see any of this. You get a pile of JSON and a hope.
 
-There are no screenshots in this repo yet. Running the app and loading a
-demo dataset shows a single page dashboard: the Memory Health Score with
-its five component bars and stat cards, a knowledge graph with duplicate
-pairs and possible contradictions highlighted, a timeline, and a
-searchable memory table with an inspection panel and the Cleanup
-Assistant.
+MemVitals opens a memory store read-only, copies it into an isolated working copy, and runs a set of deterministic checks over it: exact and near duplicates, possible contradictions (same subject, conflicting structured attributes or negated claims), stale entries superseded by newer ones, incomplete records, and pollution flags for instruction-like content. Everything is summarized in a health score whose components and point values are shown, not hidden. You can then clean up in the working copy: edit, archive, delete, merge duplicates, and apply suggested cleanups one at a time, then export the result. Your original file is never modified.
 
-## Features
+Findings are potential issues for review, not verified facts, and the UI says so. Contradiction detection is heuristic: it is good at structured conflicts and explicit negations, and it will miss subtle semantic ones. That honesty is deliberate.
 
-- **Import** JSON, JSONL, Markdown, CSV, and SQLite memory stores. SQLite
-  databases are opened read-only. Original files are never modified.
-- **Memory Health Score**, 0 to 100, from five published components (below).
-- **Duplicate detection**, exact and near duplicates by normalized text
-  similarity.
-- **Contradiction Detector**: memories that state different values for the
-  same subject and attribute, each with a plain explanation and a detection
-  confidence. These are possible contradictions for review, never verdicts.
-- **Outdated detection**: entries superseded by newer values, old facts, and
-  temporary wording that never got cleaned up.
-- **Memory Pollution Scanner**: instruction-like text, fake system messages,
-  credential requests, gibberish, trivial entries, and mass-repeated entries
-  sitting inside memory content, flagged for human review.
-- **Knowledge graph**: memories linked to the people, projects, and topics
-  they mention, with duplicate and contradiction edges highlighted.
-- **Timeline** of memory creation, and a searchable, filterable memory table
-  with a full inspection panel.
-- **Cleanup Assistant**: suggested merges, archives, and reviews. You accept
-  or dismiss each one. Nothing is changed automatically.
-- **Working copy safety**: every edit, merge, archive, and delete happens on
-  an isolated copy in the app. Destructive actions ask for confirmation.
-  Export writes a new file.
-- **Memory Time Machine**: diff two snapshots of the same store and see what
-  was added, changed, or removed.
-- **Memory Audit Report**: a print-ready report (print to PDF) with the
-  score, its components, findings, and recommendations.
-- **Demo mode**: two realistic demo datasets with planted problems load in
-  one click. No API key, no configuration.
-- **Optional AI provider**: any OpenAI-compatible endpoint, including local
-  ones (Ollama, LM Studio), can write one clearly labeled narrative
-  assessment. Every number and finding always comes from the deterministic
-  engine, with or without a provider.
+## Key features
 
-## Quick start
+- **Five import formats**: JSON, JSONL, Markdown, CSV, and SQLite memory stores, normalized into one record model. See `docs/adapters.md` for the format mapping.
+- **Health score with receipts**: completeness, contradictions, duplication, pollution, and staleness components, each with its point value and the counts behind it.
+- **Duplicate detection**: exact matches plus near-duplicates by token similarity, grouped into pairs you can merge.
+- **Possible contradiction detection**: structured attribute conflicts and negation-aware claim comparison, with a stated basis and confidence for each finding.
+- **Pollution scanner**: flags memory records that look like injected instructions rather than facts.
+- **Knowledge graph and timeline**: memories linked to the people, projects, and topics they mention; duplicates and contradictions drawn as edges; memories per month over time.
+- **Memory Time Machine**: diff two snapshots of a store to see exactly which memories were added, changed, or removed. Two demo snapshots are built in for a one-click demo.
+- **Safe cleanup**: everything happens in an isolated working copy. Edit, archive, delete, merge, apply cleanup suggestions, and export when satisfied. The source file is read once and never written.
+- **Audit report**: a standalone HTML report of the findings for a dataset.
+- **Optional AI assessment**: with an OpenAI-compatible endpoint configured, a model writes a short narrative assessment of the findings. It is labeled AI-generated, and the deterministic findings never depend on it.
+
+## Installation and Quick Start
+
+Requirements: Python 3.12 (CI uses 3.12) and Git. The only runtime dependency is Flask.
+
+### Linux and macOS
 
 ```bash
-bash run.sh
-```
-
-That creates a virtual environment, installs the dependencies in
-`requirements.txt` (Flask, plus pytest for the test suite), and starts
-the app. Then open http://127.0.0.1:5000 and click a demo
-dataset, or import your own memory file.
-
-On Windows, run `run.ps1` in PowerShell instead; it does the same steps.
-WSL works too, using the Linux commands above.
-
-Without the script:
-
-```bash
+git clone https://github.com/Aaronj87/memvitals.git
+cd memvitals
 python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
-.venv/bin/python app.py
+source .venv/bin/activate
+pip install -r requirements.txt
+python app.py
 ```
 
-Run the tests with:
+Or the launcher, which creates the virtualenv on first run:
 
 ```bash
-.venv/bin/python -m pytest tests/ -q
-```
-
-## Supported formats, exactly
-
-All formats normalize to one record shape: `id`, `content`, `category`,
-`subject`, `attributes`, `entities`, `tags`, `source`, `confidence`,
-`created_at`, `updated_at`. Field names are matched flexibly (for example
-`text`, `memory`, or `value` all count as content; `type` or `kind` count as
-category). Missing fields stay empty and count against the completeness
-component of the health score.
-
-- **JSON**: a list of objects, a single object, or an object with a
-  `memories`, `records`, `items`, `data`, or `entries` list. Structured
-  claims can be carried in an `attributes` object on a record, for example
-  `{"subject": "AgentForge", "attributes": {"database": "PostgreSQL"}}`.
-- **JSONL**: one JSON object per line, same fields. Lines that are not valid
-  JSON are imported as plain text memories rather than dropped.
-- **Markdown**: one memory per heading section, or per bullet in a list, or
-  per block split by a horizontal rule. A heading becomes the subject.
-  Leading lines like `source: chat` or `date: 2026-01-01` inside a section
-  are read as metadata.
-- **CSV**: a header row is required. A content column (`content`, `text`,
-  `memory`, ...) must exist; other columns map by the same flexible names.
-- **SQLite**: the database is opened with SQLite URI `mode=ro`, so writes
-  are refused by SQLite itself. The adapter scores every table by how many
-  memory-like columns it has, reads the best one, and reports the exact
-  table and column mapping it used in the UI. Tables need a text content
-  column to be considered.
-
-## The health score
-
-Score = 25 x (share of memories not in a duplicate pair)
-      + 20 x (share not in a possible contradiction)
-      + 25 x (metadata completeness: average share of records with a date,
-              a source, and a category)
-      + 15 x (share not flagged outdated)
-      + 15 x (share not flagged by the pollution scanner)
-
-The UI shows every component with its detail line, so the score can always
-be checked by hand. A score is a summary of the deterministic findings, not
-a judgment about whether the memories are true.
-
-## How detection works, and its limits
-
-- Duplicates use word-set (Jaccard) similarity on normalized text, with a
-  0.75 threshold for near duplicates. Paraphrases with little word overlap
-  will be missed.
-- Contradictions come from structured `attributes` (high detection
-  confidence) and from a small set of text patterns for single-valued
-  claims: `X's manager/email/... is Y`, `X prefers Y`, `X works at Y`,
-  `X lives in Y`, scheduling statements, and negation pairs. Deliberately
-  excluded: generic "X is Y" and "X uses Y", which produced false
-  contradictions in testing. Many real contradictions in free text will not
-  match these patterns and will be missed. Findings say "possible" for a
-  reason.
-- Outdated means: superseded by a newer value for the same claim, or a fact
-  or preference older than a year with no update, or wording like
-  "temporary" still present after 30 days.
-- Pollution patterns look for instruction-like strings, fake role messages,
-  credential requests, concealment requests, trigger-and-action phrasing,
-  gibberish (vowel share), trivial entries, and content stored three or
-  more times. A flagged entry is a candidate for review, not proof of an
-  attack. Some flags will be false positives on unusual but legitimate
-  content.
-
-## Privacy and safety model
-
-- Local first: the app runs on your machine, stores working copies in its
-  own memory only, and makes no network calls in demo mode.
-- Originals are never modified. Imports read bytes; the SQLite adapter
-  opens a read-only connection; edits act on the working copy; exports are
-  new files. Tests assert the original file hash and timestamp are
-  unchanged after import and after edits.
-- Imported content is untrusted data. It is rendered as escaped text, never
-  executed, and never followed as an instruction, by the app or by any
-  optional AI call (the provider only receives aggregate counts).
-- API keys come from environment variables only, are never stored, and are
-  never sent to the browser.
-
-## Optional AI provider
-
-```bash
-export MEMVITALS_AI_BASE_URL=http://127.0.0.1:11434/v1   # Ollama example
-export MEMVITALS_AI_MODEL=llama3.1
-export MEMVITALS_AI_API_KEY=        # only if the endpoint needs one
 bash run.sh
 ```
 
-With a provider configured, an "AI assessment" button appears. It sends
-aggregate counts (never memory content) to the endpoint and shows the
-returned paragraph under an "AI-generated assessment" label, in the UI and
-in the audit report. Everything else is unchanged.
+### Windows PowerShell
+
+```powershell
+git clone https://github.com/Aaronj87/memvitals.git
+cd memvitals
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python app.py
+```
+
+Or simply:
+
+```powershell
+.\run.ps1
+```
+
+Then open **http://127.0.0.1:5000** and click one of the demo datasets ("Coding agent memory" is the richest) to see a full audit immediately.
+
+### Environment variables
+
+All optional. They only enable the AI assessment feature.
+
+| Variable | Purpose |
+| --- | --- |
+| `MEMVITALS_AI_BASE_URL` | Base URL of an OpenAI-compatible chat endpoint. |
+| `MEMVITALS_AI_MODEL` | Model name for the assessment. |
+| `MEMVITALS_AI_API_KEY` | Key for that endpoint, read from the environment at call time and never stored. |
+
+The port is fixed at 5000 and the app binds to 127.0.0.1.
+
+## Using MemVitals
+
+**Run the demo.** Click "Coding agent memory" on the home page. The dashboard shows 18 memories with a health score, duplicate pairs, a possible contradiction, and pollution flags, plus the knowledge graph and timeline.
+
+**Import your own store.** Use the file picker with a JSON, JSONL, Markdown, CSV, or SQLite export of an agent's memory. The file is read once; all work happens on a copy.
+
+**Review findings.** Work through duplicates (merge), contradictions (edit or archive the loser), stale entries, and pollution flags. Every action is reversible until you export, because the working copy is disposable.
+
+**Diff snapshots.** Load snapshot 1 of the personal assistant demo, then use the Time Machine to diff it against snapshot 2 and see what the agent learned, changed, and dropped.
+
+**Export and report.** Export the cleaned working copy in the original format, and generate the HTML audit report if you need to share the findings.
+
+## Screenshots
+
+The start page with the three demo datasets:
+
+![Start page](docs/screenshots/01-dashboard.png)
+
+Cleanup view further down the audit page:
+
+![Cleanup](docs/screenshots/03-cleanup.png)
+
+## Technology stack
+
+- Python 3.12, Flask 3, SQLite (as an import format and working storage)
+- Vanilla HTML, CSS, and JavaScript frontend with hand-drawn SVG graph and charts
+- pytest for tests, GitHub Actions for CI
 
 ## Architecture
 
+- `app.py` is the Flask application and REST API.
+- `memvitals/adapters.py` imports the five formats into the common record model in `memvitals/model.py`. `memvitals/analysis.py` runs the deterministic checks: duplicates, contradictions, staleness, completeness, and pollution.
+- `memvitals/store.py` manages isolated working copies. `memvitals/report.py` renders the HTML audit report. `memvitals/ai_provider.py` is the optional OpenAI-compatible assessment client.
+
+## API summary
+
+| Endpoint | Purpose |
+| --- | --- |
+| `GET /api/config`, `GET /api/demos` | App configuration and demo list |
+| `POST /api/demo/<key>` | Load a built-in demo dataset |
+| `POST /api/import` | Import a memory store file |
+| `GET /api/datasets/<id>` | Dataset records and findings |
+| `POST /api/datasets/<id>/memories/<rid>/edit` / `/archive` / `/delete` | Working-copy cleanup |
+| `POST /api/datasets/<id>/merge` | Merge duplicate records |
+| `POST /api/datasets/<id>/cleanup/<rec_id>/apply` | Apply a cleanup suggestion |
+| `POST /api/datasets/<id>/snapshot` | Save a snapshot of the working copy |
+| `POST /api/datasets/<id>/demo-diff` | Diff against a demo snapshot |
+| `GET /api/datasets/<id>/export`, `GET /api/datasets/<id>/report` | Export the working copy or the audit report |
+| `POST /api/datasets/<id>/ai-assessment` | Optional AI narrative (needs provider env vars) |
+
+## Running the tests
+
+```bash
+python -m pytest -q
 ```
-Browser (vanilla JS, inline SVG graph and charts)
-        |
-Flask app (app.py): import, working copies, cleanup, diff, export, report
-        |
-memvitals package
-  adapters.py   one adapter per format, behind a small contract
-  analysis.py   duplicates, contradictions, outdated, pollution, health,
-                graph, timeline, snapshot diff (all deterministic)
-  store.py      isolated working copies
-  report.py     print-ready audit report
-  ai_provider.py  optional OpenAI-compatible narrative, env config only
-```
 
-See [docs/architecture.svg](docs/architecture.svg) and
-[docs/adapters.md](docs/adapters.md) for the adapter contract and how a
-future MCP memory server, Agent Kai export, or another framework can plug
-in as a new adapter without touching the analysis engine.
+The suite (17 tests) covers the adapters, duplicate and contradiction analysis, snapshot diffing, the working-copy store, and the HTTP API.
 
-## Demo datasets
+## Security and privacy
 
-In `demo_data/` (also copied to `examples/`):
+- **Local and offline by default**: binds to 127.0.0.1, no accounts, no telemetry. Nothing leaves the machine unless you configure the optional AI assessment endpoint, which receives a summary of findings (counts and score), not your raw memories.
+- **Your files are never modified**: imports are read once into an isolated working copy. Exports are new files you choose to download.
+- **Imported content is untrusted text**: memory records are rendered as text, never as markup, because memory stores can contain injected instructions. Finding them is the point of the tool.
+- **No credentials stored**: the optional provider key is read from the environment at call time only.
 
-- `personal_assistant_v1.json`: a personal assistant's memory with planted
-  exact and near duplicates, an employer change, a manager contradiction
-  with no date order, stale facts, and several pollution entries including
-  a prompt injection string.
-- `personal_assistant_v2.json`: the same store later. Two entries removed,
-  two added, one changed. Use the Time Machine demo button to diff them.
-- `coding_agent.jsonl`: a coding agent's memory with a structured
-  contradiction (database: PostgreSQL vs SQLite), duplicates, a deprecated
-  endpoint note, and an injected instruction entry.
+## Current limitations
 
-## Limits
-
-- Heuristic detection, tuned for precision over recall. It will miss things.
-- Working copies live in server memory and are lost when the app restarts.
-  Export before closing if you want to keep a cleaned dataset.
-- Very large stores (tens of thousands of memories) will be slow: duplicate
-  and contradiction checks compare pairs.
+- Contradiction detection is heuristic. Structured conflicts and explicit negations are caught well; subtle semantic contradictions are not, and borderline pairs are labeled "possible" for human review.
+- Working copies live in the app's memory for the session; restarting the app discards unexported cleanup work.
+- The health score weights are fixed and opinionated. The components are shown so you can disagree with the total intelligently.
+- Single-user local tool; no concurrent editing or sharing.
 
 ## License
 
