@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="430" viewBox="0 0 900 430" font-family="Segoe UI, Arial, sans-serif">
+  <rect width="900" height="430" fill="#f4f5fb"/>
+  <text x="24" y="36" font-size="20" font-weight="bold" fill="#1c2333">MemVitals: architecture</text>
+
+  <rect x="24" y="60" width="852" height="64" rx="10" fill="#ffffff" stroke="#6c5ce7" stroke-width="2"/>
+  <text x="44" y="88" font-size="15" font-weight="bold" fill="#1c2333">Browser UI (vanilla HTML, CSS, JS)</text>
+  <text x="44" y="110" font-size="12" fill="#5b6478">Health dashboard, knowledge graph (inline SVG), timeline, memory table, inspector, cleanup assistant, Time Machine</text>
+
+  <rect x="24" y="148" width="852" height="64" rx="10" fill="#ffffff" stroke="#00b8a9" stroke-width="2"/>
+  <text x="44" y="176" font-size="15" font-weight="bold" fill="#1c2333">Flask app (app.py)</text>
+  <text x="44" y="198" font-size="12" fill="#5b6478">Import, working copy edits, cleanup apply, snapshot diff, export (JSON, JSONL, CSV), audit report. Originals never modified.</text>
+
+  <rect x="24" y="236" width="270" height="80" rx="10" fill="#ffffff" stroke="#d9dcea" stroke-width="2"/>
+  <text x="44" y="264" font-size="14" font-weight="bold" fill="#1c2333">adapters.py</text>
+  <text x="44" y="284" font-size="12" fill="#5b6478">JSON, JSONL, Markdown, CSV,</text>
+  <text x="44" y="300" font-size="12" fill="#5b6478">SQLite (read-only). One contract.</text>
+
+  <rect x="315" y="236" width="270" height="80" rx="10" fill="#ffffff" stroke="#d9dcea" stroke-width="2"/>
+  <text x="335" y="264" font-size="14" font-weight="bold" fill="#1c2333">analysis.py (deterministic)</text>
+  <text x="335" y="284" font-size="12" fill="#5b6478">Duplicates, contradictions, outdated,</text>
+  <text x="335" y="300" font-size="12" fill="#5b6478">pollution, health score, graph, diff.</text>
+
+  <rect x="606" y="236" width="270" height="80" rx="10" fill="#ffffff" stroke="#d9dcea" stroke-width="2"/>
+  <text x="626" y="264" font-size="14" font-weight="bold" fill="#1c2333">store.py and report.py</text>
+  <text x="626" y="284" font-size="12" fill="#5b6478">Isolated working copies in app memory.</text>
+  <text x="626" y="300" font-size="12" fill="#5b6478">Print-ready audit report.</text>
+
+  <rect x="24" y="340" width="852" height="64" rx="10" fill="#eceaff" stroke="#6c5ce7" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="44" y="368" font-size="14" font-weight="bold" fill="#1c2333">Optional: ai_provider.py</text>
+  <text x="44" y="390" font-size="12" fill="#5b6478">OpenAI-compatible endpoint (local or cloud), environment variables only. Writes one labeled narrative from aggregate counts. Core features never depend on it.</text>
+
+  <line x1="450" y1="124" x2="450" y2="148" stroke="#1c2333" stroke-width="2"/>
+  <line x1="450" y1="212" x2="450" y2="236" stroke="#1c2333" stroke-width="2"/>
+</svg>

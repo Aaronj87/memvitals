@@ -1,0 +1,63 @@
+:root {
+  --bg: #f4f5fb; --panel: #ffffff; --ink: #1c2333; --muted: #5b6478;
+  --line: #d9dcea; --accent: #6c5ce7; --accent2: #00b8a9; --warn: #e17055;
+  --bad: #d63031; --ok: #00a878; --chip: #eceaff;
+}
+html[data-theme="dark"] {
+  --bg: #12141f; --panel: #1d2133; --ink: #eceef7; --muted: #9aa3ba;
+  --line: #333a55; --chip: #2c3152;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--ink); }
+header { display: flex; align-items: center; gap: 14px; padding: 14px 22px; background: var(--panel); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.logo { width: 40px; height: 40px; flex: none; }
+h1 { font-size: 22px; margin: 0; }
+h1 span { color: var(--accent); }
+.tagline { color: var(--muted); font-size: 13px; margin: 0; }
+.spacer { flex: 1; }
+button, .btn { background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 8px 14px; cursor: pointer; font-size: 14px; text-decoration: none; display: inline-block; }
+button.ghost, .btn.ghost { background: var(--chip); color: var(--ink); }
+button.danger { background: var(--bad); }
+button:disabled { opacity: .5; cursor: default; }
+.badge { font-size: 12px; padding: 4px 10px; border-radius: 20px; background: var(--chip); color: var(--ink); }
+.badge.ai { background: var(--accent); color: #fff; }
+main { padding: 18px 22px 40px; max-width: 1280px; margin: 0 auto; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+.panel h2 { margin: 0 0 10px; font-size: 17px; }
+.panel h3 { margin: 14px 0 6px; font-size: 15px; }
+.row { display: flex; gap: 16px; flex-wrap: wrap; }
+.row > .panel { flex: 1 1 380px; }
+.cards { display: flex; gap: 12px; flex-wrap: wrap; }
+.card { flex: 1 1 120px; background: var(--chip); border-radius: 10px; padding: 12px; text-align: center; }
+.card b { font-size: 26px; display: block; }
+.card small { color: var(--muted); }
+.gauge-wrap { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+.comp { margin: 6px 0; font-size: 13px; }
+.comp .bar { height: 9px; background: var(--line); border-radius: 6px; overflow: hidden; }
+.comp .fill { height: 100%; background: var(--accent2); }
+input, select, textarea { background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 8px; font-size: 14px; }
+textarea { width: 100%; min-height: 70px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr.mem { cursor: pointer; }
+tr.mem:hover, tr.mem.selected { background: var(--chip); }
+.flag { font-size: 11px; padding: 2px 8px; border-radius: 12px; color: #fff; margin-right: 4px; white-space: nowrap; }
+.flag.duplicate { background: #6c5ce7; } .flag.contradiction { background: #d63031; }
+.flag.stale, .flag.superseded { background: #e17055; } .flag.pollution { background: #b71540; }
+.flag.clean { background: var(--ok); }
+.kv { font-size: 13px; color: var(--muted); }
+.kv b { color: var(--ink); }
+.finding { border-left: 4px solid var(--warn); padding: 8px 12px; margin: 8px 0; background: var(--chip); border-radius: 0 8px 8px 0; font-size: 14px; }
+.finding.contra { border-color: var(--bad); }
+.rec { display: flex; gap: 10px; align-items: flex-start; padding: 10px; border: 1px solid var(--line); border-radius: 10px; margin: 8px 0; font-size: 14px; }
+.rec .txt { flex: 1; }
+.note { color: var(--muted); font-size: 13px; }
+svg text { fill: var(--ink); font-size: 11px; }
+.node-label { pointer-events: none; }
+.hidden { display: none; }
+#graph { width: 100%; height: 430px; }
+.timeline-bar { fill: var(--accent); }
+.detail-grid { display: grid; grid-template-columns: 1fr 340px; gap: 16px; }
+@media (max-width: 900px) { .detail-grid { grid-template-columns: 1fr; } }
+.ai-box { background: var(--chip); border-left: 4px solid var(--accent); padding: 12px; border-radius: 0 8px 8px 0; }
+.diff-add { color: var(--ok); } .diff-del { color: var(--bad); } .diff-chg { color: var(--warn); }

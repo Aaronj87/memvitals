@@ -1,0 +1,18 @@
+[
+  "tests/test_memvitals.py::test_cleanup_recommendation_apply",
+  "tests/test_memvitals.py::test_contradiction_detection_on_demo",
+  "tests/test_memvitals.py::test_csv_import",
+  "tests/test_memvitals.py::test_duplicate_detection_on_demo",
+  "tests/test_memvitals.py::test_export_round_trip",
+  "tests/test_memvitals.py::test_health_score_bounds_and_components",
+  "tests/test_memvitals.py::test_json_import",
+  "tests/test_memvitals.py::test_jsonl_import",
+  "tests/test_memvitals.py::test_markdown_import",
+  "tests/test_memvitals.py::test_merge_keeps_one_record_and_unions_entities",
+  "tests/test_memvitals.py::test_original_demo_file_untouched_by_edits",
+  "tests/test_memvitals.py::test_pollution_flags_on_demo",
+  "tests/test_memvitals.py::test_snapshot_diff_between_demo_snapshots",
+  "tests/test_memvitals.py::test_sqlite_import_readonly_and_original_untouched",
+  "tests/test_memvitals.py::test_stale_flags_on_demo",
+  "tests/test_memvitals.py::test_structured_attribute_contradiction_is_high_confidence"
+]

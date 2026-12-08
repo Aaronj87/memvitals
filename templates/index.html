@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MemVitals: inspect your agent's memory</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <svg class="logo" viewBox="0 0 48 48" aria-hidden="true">
+    <circle cx="21" cy="21" r="13" fill="none" stroke="#6c5ce7" stroke-width="4"/>
+    <circle cx="21" cy="21" r="6" fill="#00b8a9"/>
+    <line x1="31" y1="31" x2="43" y2="43" stroke="#6c5ce7" stroke-width="5" stroke-linecap="round"/>
+  </svg>
+  <div>
+    <h1>Memory<span>Lens</span> AI</h1>
+    <p class="tagline">See what your agent remembers, and what it should forget.</p>
+  </div>
+  <div class="spacer"></div>
+  <span class="badge" id="modeBadge">checking mode</span>
+  <button class="ghost" id="themeBtn" type="button">Dark mode</button>
+</header>
+
+<main>
+  <section class="panel">
+    <h2>Open a memory store</h2>
+    <p class="note">Files are read once and never modified. Everything you edit lives in an
+    isolated working copy. Imported content is treated as untrusted text.</p>
+    <div class="row" style="align-items:center">
+      <div id="demoBtns"></div>
+      <div>
+        <input type="file" id="fileInput" accept=".json,.jsonl,.ndjson,.csv,.md,.markdown,.txt,.db,.sqlite,.sqlite3">
+        <button type="button" id="importBtn">Import file</button>
+      </div>
+    </div>
+    <p class="note" id="importInfo"></p>
+    <p class="note" id="errorBox" style="color:var(--bad)"></p>
+  </section>
+
+  <div id="app" class="hidden">
+    <section class="panel">
+      <h2>Memory health: <span id="dsName"></span></h2>
+      <div class="gauge-wrap">
+        <svg width="150" height="150" viewBox="0 0 150 150">
+          <circle cx="75" cy="75" r="62" fill="none" stroke="var(--line)" stroke-width="13"/>
+          <circle id="gaugeArc" cx="75" cy="75" r="62" fill="none" stroke="#6c5ce7" stroke-width="13"
+                  stroke-linecap="round" transform="rotate(-90 75 75)"/>
+          <text id="gaugeText" x="75" y="82" text-anchor="middle" font-size="30" font-weight="bold">-</text>
+        </svg>
+        <div style="flex:1; min-width:260px">
+          <div class="cards">
+            <div class="card"><b id="statTotal">0</b><small>memories</small></div>
+            <div class="card"><b id="statDup">0</b><small>duplicate pairs</small></div>
+            <div class="card"><b id="statContra">0</b><small>possible contradictions</small></div>
+            <div class="card"><b id="statStale">0</b><small>possibly outdated</small></div>
+            <div class="card"><b id="statPoll">0</b><small>pollution flags</small></div>
+          </div>
+          <div id="components"></div>
+          <p class="note">The health score and every finding on this page are deterministic
+          checks over your data. Findings are potential issues for review, not verified facts.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="row">
+      <section class="panel">
+        <h2>Knowledge graph</h2>
+        <p class="note">Memories (small dots) link to the people, projects, and topics they
+        mention. Purple lines mark duplicate pairs, red lines mark possible contradictions.
+        Click a memory dot to inspect it.</p>
+        <svg id="graph"></svg>
+      </section>
+      <section class="panel">
+        <h2>Timeline</h2>
+        <p class="note">Memories created per month, from the dates in the data.</p>
+        <svg id="timeline" width="100%" height="180"></svg>
+        <p class="note" id="undatedNote"></p>
+        <h3>Export</h3>
+        <p>
+          <a class="btn ghost" id="expJson" href="#">Cleaned JSON</a>
+          <a class="btn ghost" id="expJsonl" href="#">JSONL</a>
+          <a class="btn ghost" id="expCsv" href="#">CSV</a>
+          <a class="btn" id="reportLink" href="#" target="_blank">Audit report</a>
+        </p>
+        <div id="aiBlock" class="hidden">
+          <h3>AI assessment</h3>
+          <button type="button" id="aiBtn">Write an AI assessment</button>
+          <div id="aiOut" style="margin-top:10px"></div>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel">
+      <h2>Cleanup assistant</h2>
+      <p class="note">Suggested fixes from the deterministic findings. Applying a suggestion
+      changes only the working copy. Merges and archives ask for confirmation first.</p>
+      <div id="recommendations"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Possible contradictions</h2>
+      <p class="note">Pairs of memories that may disagree, with the reason the checker flagged
+      them. A person decides which one is right.</p>
+      <div id="contradictions"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Memory Time Machine</h2>
+      <p class="note">Compare this working copy with another snapshot of the same store to see
+      what was added, changed, or removed.</p>
+      <div class="row" style="align-items:center">
+        <div>
+          <input type="file" id="snapInput" accept=".json,.jsonl,.ndjson,.csv,.md,.markdown,.txt,.db,.sqlite,.sqlite3">
+          <button type="button" id="snapBtn">Compare uploaded snapshot</button>
+        </div>
+        <button type="button" class="ghost" id="demoDiffBtn">Demo: compare snapshot 1 with snapshot 2</button>
+      </div>
+      <div id="diffOut"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Memories</h2>
+      <div class="row" style="align-items:center; margin-bottom:10px">
+        <input type="search" id="searchBox" placeholder="Search memory text" style="flex:2">
+        <select id="catFilter"><option value="">All categories</option></select>
+        <select id="issueFilter">
+          <option value="">All issues</option>
+          <option value="duplicate">Duplicates</option>
+          <option value="contradiction">Possible contradictions</option>
+          <option value="stale">Possibly outdated</option>
+          <option value="pollution">Pollution flags</option>
+          <option value="clean">No flags</option>
+        </select>
+      </div>
+      <div class="detail-grid">
+        <div style="overflow-x:auto">
+          <table>
+            <thead><tr><th>Memory</th><th>Category</th><th>Created</th><th>Flags</th></tr></thead>
+            <tbody id="memTable"></tbody>
+          </table>
+        </div>
+        <aside class="panel" style="margin:0">
+          <h3 style="margin-top:0">Inspector</h3>
+          <div id="inspector"><p class="note">Select a memory to inspect it.</p></div>
+        </aside>
+      </div>
+    </section>
+  </div>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
