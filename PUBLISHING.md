@@ -6,7 +6,7 @@ GitHub metadata so publication is a copy and paste job later.
 ## Suggested repository name
 
 `memvitals`. The final name was decided on 2026-12-08: Aaron chose
-MemVitals from the name screen (see NAME-SCREEN-2026-12-07.md), replacing
+MemVitals from the name screen, replacing
 the original working name "MemoryLens AI," which was already used by other
 projects, including one in this niche (see RESEARCH.md).
 

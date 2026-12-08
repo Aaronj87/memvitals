@@ -5,7 +5,7 @@ project documentation found by search on that date.
 
 **Rename note (2026-12-08):** this project was renamed from the working
 name "MemoryLens AI" to **MemVitals** on 2026-12-08, a name Aaron chose
-from a three round screen of 50 candidates (see NAME-SCREEN-2026-12-07.md)
+from a three round screen of 50 candidates
 that found MemVitals completely clear. The original working name turned
 out to be already used in this exact niche (see the name check below). The
 name check section below is kept as the historical record of why the

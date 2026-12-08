@@ -17,19 +17,16 @@ See [RESEARCH.md](RESEARCH.md) for the survey behind that claim.
 > 2026-12-08. Its original working name, "MemoryLens AI," turned out to be
 > already in use by other projects, including one in this same niche, and
 > a three round name screen of 50 candidates found MemVitals completely
-> clear. See [RESEARCH.md](RESEARCH.md) and
-> [NAME-SCREEN-2026-12-07.md](NAME-SCREEN-2026-12-07.md) for the findings.
+> clear. See [RESEARCH.md](RESEARCH.md) for the findings.
 
-## Screenshots
+## What you see when it runs
 
-Screenshots are placeholders for now. Run the app, load a demo dataset, and
-replace these with real captures before publishing.
-
-- `docs/screenshots/dashboard.png` (to be recorded): health dashboard with
-  score gauge, component bars, and stat cards.
-- `docs/screenshots/graph.png` (to be recorded): knowledge graph with a
-  duplicate pair and a possible contradiction highlighted.
-- An animated demo GIF is also still to be recorded.
+There are no screenshots in this repo yet. Running the app and loading a
+demo dataset shows a single page dashboard: the Memory Health Score with
+its five component bars and stat cards, a knowledge graph with duplicate
+pairs and possible contradictions highlighted, a timeline, and a
+searchable memory table with an inspection panel and the Cleanup
+Assistant.
 
 ## Features
 
@@ -69,12 +66,16 @@ replace these with real captures before publishing.
 ## Quick start
 
 ```bash
-./run.sh
+bash run.sh
 ```
 
-That creates a virtual environment, installs Flask (the only dependency),
-and starts the app. Then open http://127.0.0.1:5000 and click a demo
+That creates a virtual environment, installs the dependencies in
+`requirements.txt` (Flask, plus pytest for the test suite), and starts
+the app. Then open http://127.0.0.1:5000 and click a demo
 dataset, or import your own memory file.
+
+On Windows, run `run.ps1` in PowerShell instead; it does the same steps.
+WSL works too, using the Linux commands above.
 
 Without the script:
 
@@ -173,7 +174,7 @@ a judgment about whether the memories are true.
 export MEMVITALS_AI_BASE_URL=http://127.0.0.1:11434/v1   # Ollama example
 export MEMVITALS_AI_MODEL=llama3.1
 export MEMVITALS_AI_API_KEY=        # only if the endpoint needs one
-./run.sh
+bash run.sh
 ```
 
 With a provider configured, an "AI assessment" button appears. It sends
@@ -223,7 +224,6 @@ In `demo_data/` (also copied to `examples/`):
   Export before closing if you want to keep a cleaned dataset.
 - Very large stores (tens of thousands of memories) will be slow: duplicate
   and contradiction checks compare pairs.
-- Screenshots and an animated demo are still to be recorded (see above).
 
 ## License
 
